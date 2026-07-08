@@ -1,8 +1,10 @@
 # whiteboard
 
-A simple webcam-based **air whiteboard** built with **Python**, **OpenCV**, and **MediaPipe**.
+A webcam-based **air whiteboard** built with **Python**, **OpenCV**, and **MediaPipe**.
 
-The app tracks your hand through the webcam and lets you draw on a digital canvas by pinching your fingers together. When your fingers are apart, the pen lifts up. Basically: draw in the air using hand gestures.
+Draw in the air by pinching your thumb and index finger together. Release the pinch to lift the pen. Use two fingers to erase. Make a fist to clear the canvas.
+
+Basically: your hand becomes the mouse.
 
 ---
 
@@ -12,7 +14,7 @@ The app tracks your hand through the webcam and lets you draw on a digital canva
 
 ---
 
-## wat Dat Mean?
+## wat dat mean?
 
 Whiteboard turns your webcam into a gesture-controlled drawing board.
 
@@ -21,38 +23,44 @@ The app:
 - opens your webcam
 - detects your hand using MediaPipe
 - tracks hand landmarks in real time
-- detects when your thumb and index finger are pinching
-- draws on the canvas while pinching
+- detects pinch gestures using your thumb + index finger
+- draws while pinching
 - stops drawing when you release the pinch
-- displays the webcam feed with drawing feedback
+- erases with an index + middle finger pose
+- clears the canvas when you hold a fist
+- smooths hand movement so strokes don’t look insanely jittery
+- displays the final drawing directly on top of the webcam feed
 
 Simple idea:
 
 ```text
-pinch fingers together   → pen down
-release fingers          → pen up
-move hand while pinching → draw stroke
-index & middle fingers up → eraser
-fist → clear canvas
+pinch thumb + index finger → pen down
+release pinch              → pen up
+move hand while pinching   → draw stroke
+index + middle fingers up  → eraser
+fist                       → clear canvas
 ```
 
 ---
 
 ## features
 
-- Real-time webcam input
-- Hand tracking using MediaPipe
-- Pinch detection using thumb + index finger landmarks
-- Air drawing with hand movement
-- Smooth stroke rendering
-- Pen up / pen down state display
-- OpenCV drawing canvas
-- Lightweight Python codebase
-- Windows run script included
+- real-time webcam input
+- hand tracking using MediaPipe
+- pinch-to-draw interaction
+- two-finger eraser mode
+- fist-to-clear gesture
+- smooth stroke rendering
+- anti-jump protection for messy hand tracking
+- adjustable pen width
+- adjustable smoothing
+- pen up / drawing / erasing / clearing mode display
+- lightweight Python codebase
+- Windows `run.bat` included
 
 ---
 
-## tech Stack
+## tech stack
 
 - Python
 - OpenCV
@@ -61,17 +69,107 @@ fist → clear canvas
 
 ---
 
-## how To Use?
+## how it works
 
-clone repo
-double click run.bat
-gg
+MediaPipe detects hand landmarks from the webcam.
+
+The app mainly watches these points:
+
+```text
+thumb tip
+index finger tip
+middle finger tip
+finger joints
+```
+
+Then it checks the hand pose:
+
+```text
+thumb + index close together → drawing mode
+index + middle up            → eraser mode
+all fingers down             → clear canvas
+anything else                → pen up
+```
+
+When drawing mode is active, OpenCV draws a stroke between the previous hand point and the current hand point.
+
+The canvas is then layered over the webcam feed.
 
 ---
 
-## required
+## controls
 
-The dependency versions are pinned so the project runs consistently.
+```text
+pinch thumb + index finger   draw
+release pinch                pen up
+index + middle fingers up    erase
+fist                         clear canvas
+
+[                            decrease pen width
+]                            increase pen width
+
+,                            decrease smoothing
+.                            increase smoothing
+
+q / ESC                      quit
+```
+
+---
+
+## install
+
+Clone the repo:
+
+```bash
+git clone https://github.com/oaln04/whiteboard.git
+cd whiteboard
+```
+
+Create a virtual environment:
+
+```bash
+python -m venv venv
+```
+
+Activate it:
+
+```bash
+venv\Scripts\activate
+```
+
+Install dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Run the app:
+
+```bash
+python app.py
+```
+
+---
+
+## quick run on Windows
+
+After setting it up once, just double-click:
+
+```text
+run.bat
+```
+
+or run:
+
+```bash
+run.bat
+```
+
+---
+
+## requirements
+
+Pinned versions are used so the project runs consistently.
 
 ```txt
 opencv-python==4.10.0.84
